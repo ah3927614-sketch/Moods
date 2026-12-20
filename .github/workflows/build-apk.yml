@@ -23,10 +23,15 @@ jobs:
       - name: Generate Android runner files
         run: flutter create --platforms=android --org com.ehsaas.ahadees .
 
-      - name: Add SET_WALLPAPER permission to AndroidManifest.xml
+      - name: Configure AndroidManifest.xml
         run: |
-          sed -i 's/<application/<uses-permission android:name="android.permission.SET_WALLPAPER"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/android:label="ehsaas_ahadees"/android:label="Moods \& Ahadees"/' android/app/src/main/AndroidManifest.xml
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          s = s.replace("<application", "<uses-permission android:name=\"android.permission.SET_WALLPAPER\"/>\n    <application", 1)
+          s = s.replace("android:label=\"ehsaas_ahadees\"", "android:label=\"Moods &amp; Ahadees\"")
+          open(p, "w").write(s)
+          '
 
       - name: Install dependencies
         run: flutter pub get
