@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../models/mood_model.dart';
 import '../theme/app_theme.dart';
 
@@ -24,6 +27,9 @@ class HadeesCard extends StatefulWidget {
     required this.onOpenDetail,
   });
 
+  static Future<void> stopActiveSpeech() =>
+      _HadeesCardState.stopActiveSpeech();
+
   @override
   State<HadeesCard> createState() => _HadeesCardState();
 }
@@ -31,9 +37,17 @@ class HadeesCard extends StatefulWidget {
 class _HadeesCardState extends State<HadeesCard> {
   static final FlutterTts _tts = FlutterTts();
   static _HadeesCardState? _activeCard;
+
   bool _isSpeaking = false;
 
-  void _stopFromOutside() {
+  static Future<void> stopActiveSpeech() async {
+    await _activeCard?._stopFromOutside();
+  }
+
+  Future<void> _stopFromOutside() async {
+    if (_activeCard != this) return;
+    _activeCard = null;
+    await _tts.stop();
     if (mounted && _isSpeaking) {
       setState(() => _isSpeaking = false);
     }
@@ -41,14 +55,12 @@ class _HadeesCardState extends State<HadeesCard> {
 
   Future<void> _toggleSpeak() async {
     if (_isSpeaking) {
-      await _tts.stop();
-      if (mounted) setState(() => _isSpeaking = false);
-      if (_activeCard == this) _activeCard = null;
+      await _stopFromOutside();
       return;
     }
 
     if (_activeCard != null && _activeCard != this) {
-      _activeCard!._stopFromOutside();
+      await _activeCard!._stopFromOutside();
     }
     _activeCard = this;
 
@@ -77,6 +89,7 @@ class _HadeesCardState extends State<HadeesCard> {
       if (mounted) setState(() => _isSpeaking = true);
       await _tts.speak(textToSpeak);
     } catch (e) {
+      if (_activeCard == this) _activeCard = null;
       if (mounted) {
         setState(() => _isSpeaking = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -92,8 +105,8 @@ class _HadeesCardState extends State<HadeesCard> {
   @override
   void dispose() {
     if (_activeCard == this) {
-      _tts.stop();
       _activeCard = null;
+      unawaited(_tts.stop());
     }
     super.dispose();
   }
@@ -114,6 +127,7 @@ class _HadeesCardState extends State<HadeesCard> {
 
   @override
   Widget build(BuildContext context) {
+    final accent = widget.mood.accentColor;
     return GestureDetector(
       onTap: widget.onOpenDetail,
       child: ClipRRect(
@@ -129,4 +143,133 @@ class _HadeesCardState extends State<HadeesCard> {
                 end: Alignment.bottomRight,
                 colors: [
                   Colors.white.withOpacity(0.14),
-                  Colors.black
+                  Colors.black.withOpacity(0.58),
+                ],
+              ),
+              border: Border.all(color: accent.withOpacity(0.35)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Text(
+                          widget.item.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.urduTitleStyle(
+                            widget.fontSize + 3,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: _isSpeaking ? 'Stop reading' : 'Read aloud',
+                      onPressed: _toggleSpeak,
+                      icon: Icon(
+                        _isSpeaking
+                            ? Icons.stop_circle_rounded
+                            : Icons.volume_up_rounded,
+                        size: 30,
+                        color: accent,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: widget.isFavorite
+                          ? 'Remove from favorites'
+                          : 'Save to favorites',
+                      onPressed: widget.onToggleFavorite,
+                      icon: Icon(
+                        widget.isFavorite
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        color: widget.isFavorite ? accent : Colors.white70,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Share Hadees',
+                      onPressed: () => Share.share(_shareText()),
+                      icon: const Icon(
+                        Icons.share_rounded,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (widget.item.arabicText != null &&
+                              widget.item.arabicText!.isNotEmpty) ...[
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: accent.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: accent.withOpacity(0.3),
+                                ),
+                              ),
+                              child: Text(
+                                widget.item.arabicText!,
+                                textAlign: TextAlign.center,
+                                style: AppTheme.arabicStyle(
+                                  widget.fontSize + 1,
+                                  color: accent,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+                          Text(
+                            widget.item.urduWaqia,
+                            style: AppTheme.urduBodyStyle(
+                              widget.fontSize,
+                              color: Colors.white.withOpacity(0.94),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(13),
+                            decoration: BoxDecoration(
+                              color: accent.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Text(
+                              'پیغام: ${widget.item.lesson}',
+                              style: AppTheme.urduBodyStyle(
+                                widget.fontSize - 1,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'راوی: ${widget.item.narrator}  •  حوالہ: ${widget.item.reference}',
+                            style: AppTheme.urduBodyStyle(
+                              12,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
