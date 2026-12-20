@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../data/ahadees_data.dart';
-import '../models/mood_model.dart';
 import '../theme/app_theme.dart';
 import 'waqia_detail_screen.dart';
 
@@ -28,7 +27,7 @@ class FavoritesScreen extends StatelessWidget {
       backgroundColor: const Color(0xFF0B0F17),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: Text('پسندیدہ واقعات', style: AppTheme.urduTitleStyle(19)),
+        title: Text('Saved Ahadees', style: AppTheme.uiTitle(19)),
       ),
       body: savedItems.isEmpty
           ? Center(
@@ -41,15 +40,15 @@ class FavoritesScreen extends StatelessWidget {
                         size: 64, color: Colors.white.withOpacity(0.28)),
                     const SizedBox(height: 16),
                     Text(
-                      'ابھی تک کوئی واقعہ محفوظ نہیں کیا گیا',
+                      'No saved Ahadees yet',
                       textAlign: TextAlign.center,
-                      style: AppTheme.urduTitleStyle(17, color: Colors.white70),
+                      style: AppTheme.uiTitle(17, color: Colors.white70),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'کسی بھی حدیث یا واقعے کو محفوظ کرنے کے لیے بُک مارک آئیکن دبائیں۔',
+                      'Tap the bookmark icon on any Hadees card to save it here.',
                       textAlign: TextAlign.center,
-                      style: AppTheme.urduBodyStyle(14, color: Colors.white54),
+                      style: AppTheme.uiBody(14, color: Colors.white54),
                     ),
                   ],
                 ),
@@ -89,20 +88,20 @@ class FavoritesScreen extends StatelessWidget {
                       ),
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 3),
+                                  horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
                                 color: mood.accentColor.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
-                                mood.urduName,
-                                style: AppTheme.urduTitleStyle(
+                                mood.englishName,
+                                style: AppTheme.uiTitle(
                                   12,
                                   color: mood.accentColor,
                                 ),
@@ -117,21 +116,30 @@ class FavoritesScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(item.title, style: AppTheme.urduTitleStyle(16)),
-                        const SizedBox(height: 6),
-                        Text(
-                          item.urduWaqia,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              AppTheme.urduBodyStyle(13.5, color: Colors.white70),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          item.reference,
-                          style: AppTheme.urduBodyStyle(
-                            12,
-                            color: mood.accentColor.withOpacity(0.9),
+                        Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(item.title,
+                                  style: AppTheme.urduTitleStyle(16)),
+                              const SizedBox(height: 6),
+                              Text(
+                                item.urduWaqia,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTheme.urduBodyStyle(13.5,
+                                    color: Colors.white70),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                item.reference,
+                                style: AppTheme.urduBodyStyle(
+                                  12,
+                                  color: mood.accentColor.withOpacity(0.9),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],

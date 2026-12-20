@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/ahadees_data.dart';
 import '../models/mood_model.dart';
 import '../services/audio_controller.dart';
+import '../services/wallpaper_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/hadees_card.dart';
 import '../widgets/mood_orb.dart';
@@ -13,15 +14,19 @@ import 'waqia_detail_screen.dart';
 class HomeScreen extends StatefulWidget {
   final Set<String> favoriteIds;
   final double fontSize;
+  final bool autoWallpaper;
   final ValueChanged<String> onToggleFavorite;
   final ValueChanged<double> onFontSizeChanged;
+  final ValueChanged<bool> onToggleAutoWallpaper;
 
   const HomeScreen({
     super.key,
     required this.favoriteIds,
     required this.fontSize,
+    required this.autoWallpaper,
     required this.onToggleFavorite,
     required this.onFontSizeChanged,
+    required this.onToggleAutoWallpaper,
   });
 
   @override
@@ -38,9 +43,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   MoodInfo get _currentMood => appMoods[_selectedMoodIndex];
 
-  List<HadeesWaqia> get _moodItems => ahadeesWaqiyaat
-      .where((e) => e.mood == _currentMood.type)
-      .toList();
+  List<HadeesWaqia> get _moodItems =>
+      ahadeesWaqiyaat.where((e) => e.mood == _currentMood.type).toList();
 
   @override
   void initState() {
@@ -61,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void _selectMood(int index) {
+  Future<void> _selectMood(int index) async {
     if (index == _selectedMoodIndex) return;
     setState(() {
       _selectedMoodIndex = index;
@@ -71,6 +75,19 @@ class _HomeScreenState extends State<HomeScreen> {
     _pageController.jumpToPage(0);
     if (_audio.isPlaying) {
       _audio.loadAndPlay(_currentMood.audioAsset, autoPlay: true);
+    }
+    if (widget.autoWallpaper) {
+      final ok = await WallpaperService.setMoodWallpaper(_currentMood.heroImage);
+      if (mounted && ok) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                'Phone wallpaper updated to ${_currentMood.englishName}'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
     }
   }
 
@@ -101,14 +118,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text('ماحول کی آواز (Ambient Sound)',
-                      style: AppTheme.urduTitleStyle(17)),
+                  Text('Ambient Sound', style: AppTheme.uiTitle(17)),
                   const SizedBox(height: 12),
                   ListTile(
                     leading: Icon(_currentMood.icon,
                         color: _currentMood.accentColor),
-                    title: Text('${_currentMood.urduName} کی آواز (موجودہ موڈ)',
-                        style: AppTheme.urduBodyStyle(15, color: Colors.white)),
+                    title: Text('${_currentMood.englishName} Sound (Current)',
+                        style: AppTheme.uiBody(15, color: Colors.white)),
                     trailing: _audio.currentAsset == _currentMood.audioAsset
                         ? Icon(Icons.graphic_eq_rounded,
                             color: _currentMood.accentColor)
@@ -127,8 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       leading: Icon(Icons.music_note_rounded,
                           color: _currentMood.accentColor),
                       title: Text(title,
-                          style:
-                              AppTheme.urduBodyStyle(15, color: Colors.white)),
+                          style: AppTheme.uiBody(15, color: Colors.white)),
                       trailing: _audio.currentAsset == asset
                           ? Icon(Icons.graphic_eq_rounded,
                               color: _currentMood.accentColor)
@@ -176,7 +191,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Animated Mood Background
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 650),
             child: Image.asset(
@@ -188,7 +202,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Atmospheric Dark Gradient
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -203,17 +216,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Sakura Petals Overlay
           PetalOverlay(enabled: _showPetals),
 
-          // Main Content
           SafeArea(
             child: Column(
               children: [
-                // Top Bar
+                // Top Bar (English)
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   child: Row(
                     children: [
                       ClipRRect(
@@ -230,21 +241,48 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'احساسِ حدیث',
-                            style: AppTheme.urduTitleStyle(19),
+                            'Moods & Ahadees',
+                            style: AppTheme.uiTitle(17.5),
                           ),
                           Text(
-                            'موڈ کے مطابق احادیث اور واقعات',
-                            style: AppTheme.urduBodyStyle(
-                              11.5,
-                              color: Colors.white70,
-                            ),
+                            'Urdu Ahadees for every mood',
+                            style: AppTheme.uiBody(11.5, color: Colors.white70),
                           ),
                         ],
                       ),
                       const Spacer(),
                       IconButton(
-                        tooltip: 'پتوں کی اینیمیشن',
+                        tooltip: widget.autoWallpaper
+                            ? 'Auto-Wallpaper: ON'
+                            : 'Auto-Wallpaper: OFF',
+                        icon: Icon(
+                          Icons.wallpaper_rounded,
+                          color: widget.autoWallpaper
+                              ? _currentMood.accentColor
+                              : Colors.white60,
+                        ),
+                        onPressed: () async {
+                          final next = !widget.autoWallpaper;
+                          widget.onToggleAutoWallpaper(next);
+                          if (next) {
+                            await WallpaperService.setMoodWallpaper(
+                                _currentMood.heroImage);
+                          }
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(next
+                                    ? 'Auto-Wallpaper ON (${_currentMood.englishName} applied)'
+                                    : 'Auto-Wallpaper turned OFF'),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      IconButton(
+                        tooltip: 'Petals animation',
                         icon: Icon(
                           _showPetals
                               ? Icons.filter_vintage_rounded
@@ -257,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             setState(() => _showPetals = !_showPetals),
                       ),
                       IconButton(
-                        tooltip: 'پسندیدہ واقعات',
+                        tooltip: 'Saved Ahadees',
                         icon: Stack(
                           clipBehavior: Clip.none,
                           children: [
@@ -266,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             if (widget.favoriteIds.isNotEmpty)
                               Positioned(
                                 top: -4,
-                                left: -4,
+                                right: -4,
                                 child: Container(
                                   padding: const EdgeInsets.all(4),
                                   decoration: BoxDecoration(
@@ -302,22 +340,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                // Mood Orb & Subtitle
-                const SizedBox(height: 4),
-                MoodOrb(mood: _currentMood, size: 88),
+                const SizedBox(height: 2),
+                MoodOrb(mood: _currentMood, size: 84),
                 const SizedBox(height: 6),
                 Text(
-                  _currentMood.subtitle,
-                  style: AppTheme.urduBodyStyle(
-                    13.5,
+                  _currentMood.englishSubtitle,
+                  style: AppTheme.uiBody(
+                    13,
                     color: _currentMood.accentColor.withOpacity(0.95),
                   ),
                 ),
                 const SizedBox(height: 10),
 
-                // Horizontal Mood Selector
+                // Horizontal English Mood Selector
                 SizedBox(
-                  height: 44,
+                  height: 42,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     scrollDirection: Axis.horizontal,
@@ -349,15 +386,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Icon(
                                 m.icon,
-                                size: 16,
+                                size: 15,
                                 color: selected ? m.accentColor : Colors.white70,
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                m.urduName,
-                                style: AppTheme.urduTitleStyle(
-                                  13.5,
-                                  color: selected ? Colors.white : Colors.white70,
+                                m.englishName,
+                                style: AppTheme.uiTitle(
+                                  13,
+                                  color:
+                                      selected ? Colors.white : Colors.white70,
                                 ),
                               ),
                             ],
@@ -368,9 +406,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
-                // Swipeable Ahadees & Waqiyaat Cards
+                // Swipeable Urdu Ahadees Cards
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
@@ -434,9 +472,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                // Floating Ambient Audio Bar
+                // Floating Ambient Audio Bar (English)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: BackdropFilter(
@@ -458,8 +496,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   _audio.togglePlay(_currentMood.audioAsset),
                               borderRadius: BorderRadius.circular(30),
                               child: Container(
-                                width: 40,
-                                height: 40,
+                                width: 38,
+                                height: 38,
                                 decoration: BoxDecoration(
                                   color: _currentMood.accentColor,
                                   shape: BoxShape.circle,
@@ -469,7 +507,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ? Icons.pause_rounded
                                       : Icons.play_arrow_rounded,
                                   color: Colors.black,
-                                  size: 24,
+                                  size: 22,
                                 ),
                               ),
                             ),
@@ -482,16 +520,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                   children: [
                                     Text(
                                       _customAudioTitle ??
-                                          '${_currentMood.urduName} — پُرسکون آواز',
+                                          '${_currentMood.englishName} Ambient Sound',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.urduTitleStyle(13.5),
+                                      style: AppTheme.uiTitle(13.5),
                                     ),
                                     Text(
                                       _audio.isPlaying
-                                          ? 'چل رہی ہے • تبدیل کرنے کے لیے دبائیں'
-                                          : 'آواز چلانے کے لیے پلے دبائیں',
-                                      style: AppTheme.urduBodyStyle(
+                                          ? 'Playing • Tap to switch'
+                                          : 'Tap play to listen',
+                                      style: AppTheme.uiBody(
                                         11,
                                         color: Colors.white60,
                                       ),
@@ -501,7 +539,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'آواز اور والیوم',
+                              tooltip: 'Audio settings',
                               icon: const Icon(Icons.tune_rounded,
                                   color: Colors.white70),
                               onPressed: _openAudioSheet,

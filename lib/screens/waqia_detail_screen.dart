@@ -47,7 +47,7 @@ class _WaqiaDetailScreenState extends State<WaqiaDetailScreen> {
     buffer.writeln('\n💡 پیغام: ${widget.item.lesson}');
     buffer.writeln(
         '\n📖 حوالہ: ${widget.item.reference} (${widget.item.narrator})');
-    buffer.writeln('\n— احساسِ حدیث ایپ');
+    buffer.writeln('\n— Moods & Ahadees App');
     return buffer.toString();
   }
 
@@ -59,12 +59,12 @@ class _WaqiaDetailScreenState extends State<WaqiaDetailScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          widget.mood.urduName,
-          style: AppTheme.urduTitleStyle(18),
+          '${widget.mood.englishName} • Hadees',
+          style: AppTheme.uiTitle(17),
         ),
         actions: [
           IconButton(
-            tooltip: 'فونٹ چھوٹا کریں',
+            tooltip: 'Decrease font size',
             icon: const Icon(Icons.text_decrease_rounded),
             onPressed: () {
               setState(() => _fontSize = (_fontSize - 1.5).clamp(14.0, 26.0));
@@ -72,7 +72,7 @@ class _WaqiaDetailScreenState extends State<WaqiaDetailScreen> {
             },
           ),
           IconButton(
-            tooltip: 'فونٹ بڑا کریں',
+            tooltip: 'Increase font size',
             icon: const Icon(Icons.text_increase_rounded),
             onPressed: () {
               setState(() => _fontSize = (_fontSize + 1.5).clamp(14.0, 26.0));
@@ -80,7 +80,7 @@ class _WaqiaDetailScreenState extends State<WaqiaDetailScreen> {
             },
           ),
           IconButton(
-            tooltip: 'پسندیدہ',
+            tooltip: 'Save to favorites',
             icon: Icon(
               _isFav ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
               color: _isFav ? widget.mood.accentColor : Colors.white,
@@ -114,98 +114,107 @@ class _WaqiaDetailScreenState extends State<WaqiaDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    widget.item.title,
-                    style: AppTheme.urduTitleStyle(_fontSize + 5),
-                  ),
-                  const SizedBox(height: 16),
-                  if (widget.item.arabicText != null &&
-                      widget.item.arabicText!.isNotEmpty) ...[
-                    Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: widget.mood.accentColor.withOpacity(0.4),
-                        ),
-                      ),
-                      child: Text(
-                        widget.item.arabicText!,
-                        textAlign: TextAlign.center,
-                        style: AppTheme.arabicStyle(
-                          _fontSize + 2,
-                          color: widget.mood.accentColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                  Text(
-                    widget.item.urduWaqia,
-                    style: AppTheme.urduBodyStyle(
-                      _fontSize + 1,
-                      color: Colors.white.withOpacity(0.94),
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: widget.mood.accentColor.withOpacity(0.14),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: widget.mood.accentColor.withOpacity(0.35),
-                      ),
-                    ),
+                  Directionality(
+                    textDirection: TextDirection.rtl,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            Icon(Icons.lightbulb_rounded,
-                                color: widget.mood.accentColor, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              'خلاصہ اور پیغام',
-                              style: AppTheme.urduTitleStyle(
-                                15,
+                        Text(
+                          widget.item.title,
+                          style: AppTheme.urduTitleStyle(_fontSize + 5),
+                        ),
+                        const SizedBox(height: 16),
+                        if (widget.item.arabicText != null &&
+                            widget.item.arabicText!.isNotEmpty) ...[
+                          Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.08),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: widget.mood.accentColor.withOpacity(0.4),
+                              ),
+                            ),
+                            child: Text(
+                              widget.item.arabicText!,
+                              textAlign: TextAlign.center,
+                              style: AppTheme.arabicStyle(
+                                _fontSize + 2,
                                 color: widget.mood.accentColor,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
                         Text(
-                          widget.item.lesson,
+                          widget.item.urduWaqia,
                           style: AppTheme.urduBodyStyle(
-                            _fontSize,
-                            color: Colors.white,
+                            _fontSize + 1,
+                            color: Colors.white.withOpacity(0.94),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.06),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'راوی: ${widget.item.narrator}',
-                          style: AppTheme.urduBodyStyle(14, color: Colors.white70),
+                        const SizedBox(height: 22),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: widget.mood.accentColor.withOpacity(0.14),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: widget.mood.accentColor.withOpacity(0.35),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(Icons.lightbulb_rounded,
+                                      color: widget.mood.accentColor, size: 20),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'خلاصہ اور پیغام',
+                                    style: AppTheme.urduTitleStyle(
+                                      15,
+                                      color: widget.mood.accentColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                widget.item.lesson,
+                                style: AppTheme.urduBodyStyle(
+                                  _fontSize,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'حوالہ: ${widget.item.reference}',
-                          style: AppTheme.urduTitleStyle(
-                            14,
-                            color: widget.mood.accentColor,
+                        const SizedBox(height: 20),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'راوی: ${widget.item.narrator}',
+                                style: AppTheme.urduBodyStyle(14,
+                                    color: Colors.white70),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'حوالہ: ${widget.item.reference}',
+                                style: AppTheme.urduTitleStyle(
+                                  14,
+                                  color: widget.mood.accentColor,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -221,13 +230,12 @@ class _WaqiaDetailScreenState extends State<WaqiaDetailScreen> {
                                 ClipboardData(text: _shareText()));
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('حدیث اور واقعہ کاپی ہو گیا'),
+                                content: Text('Copied to clipboard'),
                               ),
                             );
                           },
                           icon: const Icon(Icons.copy_rounded),
-                          label: Text('کاپی کریں',
-                              style: AppTheme.urduTitleStyle(14)),
+                          label: Text('Copy', style: AppTheme.uiTitle(14)),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
                             side: BorderSide(
@@ -244,9 +252,9 @@ class _WaqiaDetailScreenState extends State<WaqiaDetailScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () => Share.share(_shareText()),
                           icon: const Icon(Icons.share_rounded),
-                          label: Text('شیئر کریں',
-                              style: AppTheme.urduTitleStyle(14,
-                                  color: Colors.black)),
+                          label: Text('Share',
+                              style:
+                                  AppTheme.uiTitle(14, color: Colors.black)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: widget.mood.accentColor,
                             foregroundColor: Colors.black,
