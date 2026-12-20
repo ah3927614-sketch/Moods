@@ -1,11 +1,12 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:share_plus/share_plus.dart';
 import '../models/mood_model.dart';
 import '../theme/app_theme.dart';
 
-class HadeesCard extends StatelessWidget {
+class HadeesCard extends StatefulWidget {
   final HadeesWaqia item;
   final MoodInfo mood;
   final bool isFavorite;
@@ -23,15 +24,90 @@ class HadeesCard extends StatelessWidget {
     required this.onOpenDetail,
   });
 
+  @override
+  State<HadeesCard> createState() => _HadeesCardState();
+}
+
+class _HadeesCardState extends State<HadeesCard> {
+  static final FlutterTts _tts = FlutterTts();
+  static _HadeesCardState? _activeCard;
+  bool _isSpeaking = false;
+
+  void _stopFromOutside() {
+    if (mounted && _isSpeaking) {
+      setState(() => _isSpeaking = false);
+    }
+  }
+
+  Future<void> _toggleSpeak() async {
+    if (_isSpeaking) {
+      await _tts.stop();
+      if (mounted) setState(() => _isSpeaking = false);
+      if (_activeCard == this) _activeCard = null;
+      return;
+    }
+
+    if (_activeCard != null && _activeCard != this) {
+      _activeCard!._stopFromOutside();
+    }
+    _activeCard = this;
+
+    try {
+      await _tts.stop();
+      await _tts.setLanguage('ur-PK');
+      await _tts.setSpeechRate(0.45);
+      await _tts.setPitch(1.0);
+
+      _tts.setCompletionHandler(() {
+        if (mounted) setState(() => _isSpeaking = false);
+        if (_activeCard == this) _activeCard = null;
+      });
+      _tts.setCancelHandler(() {
+        if (mounted) setState(() => _isSpeaking = false);
+        if (_activeCard == this) _activeCard = null;
+      });
+      _tts.setErrorHandler((_) {
+        if (mounted) setState(() => _isSpeaking = false);
+        if (_activeCard == this) _activeCard = null;
+      });
+
+      final textToSpeak =
+          '${widget.item.title}۔ ${widget.item.urduWaqia}۔ پیغام: ${widget.item.lesson}';
+
+      if (mounted) setState(() => _isSpeaking = true);
+      await _tts.speak(textToSpeak);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSpeaking = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Voice sunane mein masla aaya'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_activeCard == this) {
+      _tts.stop();
+      _activeCard = null;
+    }
+    super.dispose();
+  }
+
   String _shareText() {
     final buffer = StringBuffer();
-    buffer.writeln('✨ ${item.title}');
-    if (item.arabicText != null && item.arabicText!.isNotEmpty) {
-      buffer.writeln('\n${item.arabicText}');
+    buffer.writeln('✨ ${widget.item.title}');
+    if (widget.item.arabicText != null && widget.item.arabicText!.isNotEmpty) {
+      buffer.writeln('\n${widget.item.arabicText}');
     }
-    buffer.writeln('\n${item.urduWaqia}');
-    buffer.writeln('\n💡 پیغام: ${item.lesson}');
-    buffer.writeln('\n📖 حوالہ: ${item.reference} (${item.narrator})');
+    buffer.writeln('\n${widget.item.urduWaqia}');
+    buffer.writeln('\n💡 پیغام: ${widget.item.lesson}');
+    buffer.writeln(
+        '\n📖 حوالہ: ${widget.item.reference} (${widget.item.narrator})');
     buffer.writeln('\n— Moods & Ahadees App');
     return buffer.toString();
   }
@@ -39,7 +115,7 @@ class HadeesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onOpenDetail,
+      onTap: widget.onOpenDetail,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: BackdropFilter(
@@ -53,188 +129,4 @@ class HadeesCard extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   Colors.white.withOpacity(0.14),
-                  Colors.black.withOpacity(0.45),
-                ],
-              ),
-              border: Border.all(
-                color: mood.accentColor.withOpacity(0.35),
-                width: 1.2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header: English Mood badge + Actions
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: mood.accentColor.withOpacity(0.22),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: mood.accentColor.withOpacity(0.5),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(mood.icon, size: 15, color: mood.accentColor),
-                          const SizedBox(width: 6),
-                          Text(
-                            mood.englishName,
-                            style: AppTheme.uiTitle(
-                              12.5,
-                              color: mood.accentColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Copy',
-                      icon: const Icon(Icons.copy_rounded,
-                          size: 20, color: Colors.white70),
-                      onPressed: () {
-                        Clipboard.setData(ClipboardData(text: _shareText()));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Copied to clipboard'),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                    ),
-                    IconButton(
-                      tooltip: 'Share',
-                      icon: const Icon(Icons.share_rounded,
-                          size: 20, color: Colors.white70),
-                      onPressed: () => Share.share(_shareText()),
-                    ),
-                    IconButton(
-                      tooltip: 'Save',
-                      icon: Icon(
-                        isFavorite
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        size: 22,
-                        color: isFavorite ? mood.accentColor : Colors.white70,
-                      ),
-                      onPressed: onToggleFavorite,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Urdu/Arabic Content (RTL)
-                Expanded(
-                  child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            item.title,
-                            style: AppTheme.urduTitleStyle(fontSize + 2),
-                          ),
-                          const SizedBox(height: 10),
-                          if (item.arabicText != null &&
-                              item.arabicText!.isNotEmpty) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.28),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: mood.accentColor.withOpacity(0.25),
-                                ),
-                              ),
-                              child: Text(
-                                item.arabicText!,
-                                textAlign: TextAlign.center,
-                                style: AppTheme.arabicStyle(
-                                  fontSize,
-                                  color: mood.accentColor.withOpacity(0.95),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          Text(
-                            item.urduWaqia,
-                            style: AppTheme.urduBodyStyle(
-                              fontSize,
-                              color: Colors.white.withOpacity(0.92),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: mood.accentColor.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(Icons.lightbulb_outline_rounded,
-                                    size: 18, color: mood.accentColor),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    item.lesson,
-                                    style: AppTheme.urduBodyStyle(
-                                      fontSize - 1,
-                                      color: Colors.white.withOpacity(0.9),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: Text(
-                          '${item.reference} • ${item.narrator}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTheme.urduBodyStyle(
-                            12,
-                            color: Colors.white60,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Read more →',
-                      style: AppTheme.uiTitle(
-                        12.5,
-                        color: mood.accentColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+                  Colors.black
