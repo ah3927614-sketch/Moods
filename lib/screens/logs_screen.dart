@@ -257,7 +257,7 @@ class _LogsScreenState extends State<LogsScreen> {
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.delete_outline_rounded,
-                                      size: 19, color: Colors.white45),
+                                      size: 19, color: Colors.white54),
                                   onPressed: () => widget.onDeleteLog(log.id),
                                 ),
                               ],
