@@ -1,7 +1,7 @@
 name: ehsaas_ahadees
-description: احساسِ حدیث — موڈ کے مطابق مستند احادیث اور واقعات، پُرسکون آوازوں کے ساتھ۔
+description: Ehsaas-e-Hadees — Mood-based authentic Urdu Ahadees, Waqiyaat, Daily Logs, and Ambient Sounds.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -16,6 +16,8 @@ dependencies:
   share_plus: ^10.0.2
   flutter_svg: ^2.0.10+1
   google_fonts: ^6.2.1
+  wallpaper_manager_plus: ^1.0.3
+  path_provider: ^2.1.4
 
 dev_dependencies:
   flutter_test:
