@@ -32,7 +32,7 @@ class HadeesCard extends StatelessWidget {
     buffer.writeln('\n${item.urduWaqia}');
     buffer.writeln('\n💡 پیغام: ${item.lesson}');
     buffer.writeln('\n📖 حوالہ: ${item.reference} (${item.narrator})');
-    buffer.writeln('\n— احساسِ حدیث ایپ');
+    buffer.writeln('\n— Moods & Ahadees App');
     return buffer.toString();
   }
 
@@ -45,12 +45,12 @@ class HadeesCard extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(26),
               gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
                 colors: [
                   Colors.white.withOpacity(0.14),
                   Colors.black.withOpacity(0.45),
@@ -64,7 +64,7 @@ class HadeesCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header: Mood badge + Actions
+                // Header: English Mood badge + Actions
                 Row(
                   children: [
                     Container(
@@ -83,9 +83,9 @@ class HadeesCard extends StatelessWidget {
                           Icon(mood.icon, size: 15, color: mood.accentColor),
                           const SizedBox(width: 6),
                           Text(
-                            mood.urduName,
-                            style: AppTheme.urduTitleStyle(
-                              13,
+                            mood.englishName,
+                            style: AppTheme.uiTitle(
+                              12.5,
                               color: mood.accentColor,
                             ),
                           ),
@@ -94,27 +94,27 @@ class HadeesCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     IconButton(
-                      tooltip: 'کاپی کریں',
+                      tooltip: 'Copy',
                       icon: const Icon(Icons.copy_rounded,
                           size: 20, color: Colors.white70),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: _shareText()));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('حدیث اور واقعہ کاپی ہو گیا'),
+                            content: Text('Copied to clipboard'),
                             duration: Duration(seconds: 2),
                           ),
                         );
                       },
                     ),
                     IconButton(
-                      tooltip: 'شیئر کریں',
+                      tooltip: 'Share',
                       icon: const Icon(Icons.share_rounded,
                           size: 20, color: Colors.white70),
                       onPressed: () => Share.share(_shareText()),
                     ),
                     IconButton(
-                      tooltip: 'پسندیدہ',
+                      tooltip: 'Save',
                       icon: Icon(
                         isFavorite
                             ? Icons.bookmark_rounded
@@ -126,95 +126,104 @@ class HadeesCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  item.title,
-                  style: AppTheme.urduTitleStyle(fontSize + 2),
-                ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
+
+                // Urdu/Arabic Content (RTL)
                 Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (item.arabicText != null &&
-                            item.arabicText!.isNotEmpty) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.28),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: mood.accentColor.withOpacity(0.25),
-                              ),
-                            ),
-                            child: Text(
-                              item.arabicText!,
-                              textAlign: TextAlign.center,
-                              style: AppTheme.arabicStyle(
-                                fontSize,
-                                color: mood.accentColor.withOpacity(0.95),
-                              ),
-                            ),
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            item.title,
+                            style: AppTheme.urduTitleStyle(fontSize + 2),
                           ),
-                          const SizedBox(height: 12),
-                        ],
-                        Text(
-                          item.urduWaqia,
-                          style: AppTheme.urduBodyStyle(
-                            fontSize,
-                            color: Colors.white.withOpacity(0.92),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: mood.accentColor.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.lightbulb_outline_rounded,
-                                  size: 18, color: mood.accentColor),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  item.lesson,
-                                  style: AppTheme.urduBodyStyle(
-                                    fontSize - 1,
-                                    color: Colors.white.withOpacity(0.9),
-                                  ),
+                          const SizedBox(height: 10),
+                          if (item.arabicText != null &&
+                              item.arabicText!.isNotEmpty) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.28),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: mood.accentColor.withOpacity(0.25),
                                 ),
                               ),
-                            ],
+                              child: Text(
+                                item.arabicText!,
+                                textAlign: TextAlign.center,
+                                style: AppTheme.arabicStyle(
+                                  fontSize,
+                                  color: mood.accentColor.withOpacity(0.95),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          Text(
+                            item.urduWaqia,
+                            style: AppTheme.urduBodyStyle(
+                              fontSize,
+                              color: Colors.white.withOpacity(0.92),
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: mood.accentColor.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.lightbulb_outline_rounded,
+                                    size: 18, color: mood.accentColor),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    item.lesson,
+                                    style: AppTheme.urduBodyStyle(
+                                      fontSize - 1,
+                                      color: Colors.white.withOpacity(0.9),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        '${item.reference} • ${item.narrator}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTheme.urduBodyStyle(
-                          12,
-                          color: Colors.white60,
+                      child: Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Text(
+                          '${item.reference} • ${item.narrator}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.urduBodyStyle(
+                            12,
+                            color: Colors.white60,
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Text(
-                      'مکمل پڑھیں ←',
-                      style: AppTheme.urduTitleStyle(
+                      'Read more →',
+                      style: AppTheme.uiTitle(
                         12.5,
                         color: mood.accentColor,
                       ),
