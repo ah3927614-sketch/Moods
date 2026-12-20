@@ -12,6 +12,8 @@ enum MoodType {
 class MoodInfo {
   final MoodType type;
   final String key;
+  final String englishName;
+  final String englishSubtitle;
   final String urduName;
   final String subtitle;
   final String bgImage;
@@ -25,6 +27,8 @@ class MoodInfo {
   const MoodInfo({
     required this.type,
     required this.key,
+    required this.englishName,
+    required this.englishSubtitle,
     required this.urduName,
     required this.subtitle,
     required this.bgImage,
@@ -57,4 +61,32 @@ class HadeesWaqia {
     required this.narrator,
     required this.reference,
   });
+}
+
+class MoodLogEntry {
+  final String id;
+  final String moodKey;
+  final String note;
+  final DateTime createdAt;
+
+  const MoodLogEntry({
+    required this.id,
+    required this.moodKey,
+    required this.note,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'moodKey': moodKey,
+        'note': note,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  factory MoodLogEntry.fromJson(Map<String, dynamic> json) => MoodLogEntry(
+        id: json['id'] as String,
+        moodKey: json['moodKey'] as String,
+        note: json['note'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
 }
