@@ -21,7 +21,7 @@ jobs:
           channel: 'stable'
 
       - name: Generate Android runner files
-        run: flutter create --platforms=android --org com.ehsaas.ahadees .
+        run: flutter create --platforms=android --org com.moods.ahadees .
 
       - name: Configure AndroidManifest.xml
         run: |
@@ -39,11 +39,11 @@ jobs:
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
 
-      - name: Build release APK
-        run: flutter build apk --release --split-per-abi
+      - name: Build universal release APK
+        run: flutter build apk --release
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ehsaas-ahadees-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          name: moods-ahadees-universal-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
