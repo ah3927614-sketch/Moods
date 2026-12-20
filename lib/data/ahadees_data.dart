@@ -5,6 +5,8 @@ const List<MoodInfo> appMoods = [
   MoodInfo(
     type: MoodType.khush,
     key: 'khush',
+    englishName: 'Happy',
+    englishSubtitle: 'Gratitude, Smiles & Blessings',
     urduName: 'خوش',
     subtitle: 'شکر، مسکراہٹ اور خوشخبری',
     bgImage: 'assets/images/bg_khush.webp',
@@ -18,6 +20,8 @@ const List<MoodInfo> appMoods = [
   MoodInfo(
     type: MoodType.udaas,
     key: 'udaas',
+    englishName: 'Sad',
+    englishSubtitle: 'Patience, Comfort & Mercy',
     urduName: 'اداس',
     subtitle: 'صبر، تسلی اور رحمت کی امید',
     bgImage: 'assets/images/bg_udaas.webp',
@@ -31,6 +35,8 @@ const List<MoodInfo> appMoods = [
   MoodInfo(
     type: MoodType.sukoon,
     key: 'sukoon',
+    englishName: 'Peaceful',
+    englishSubtitle: 'Dhikr & Tranquility of Heart',
     urduName: 'سکون',
     subtitle: 'ذکرِ الٰہی اور دل کا اطمینان',
     bgImage: 'assets/images/bg_sukoon.webp',
@@ -44,6 +50,8 @@ const List<MoodInfo> appMoods = [
   MoodInfo(
     type: MoodType.ghussa,
     key: 'ghussa',
+    englishName: 'Angry',
+    englishSubtitle: 'Forbearance & Self-Control',
     urduName: 'غصہ',
     subtitle: 'حلم، بردباری اور نفس پر قابو',
     bgImage: 'assets/images/bg_ghussa.webp',
@@ -57,6 +65,8 @@ const List<MoodInfo> appMoods = [
   MoodInfo(
     type: MoodType.pareshan,
     key: 'pareshan',
+    englishName: 'Anxious',
+    englishSubtitle: 'Tawakkul, Dua & Relief',
     urduName: 'پریشان',
     subtitle: 'توکل، دعا اور مشکل سے آسانی',
     bgImage: 'assets/images/bg_pareshan.webp',
@@ -70,6 +80,8 @@ const List<MoodInfo> appMoods = [
   MoodInfo(
     type: MoodType.thaka,
     key: 'thaka',
+    englishName: 'Tired',
+    englishSubtitle: 'Rest, Tasbih & Renewal',
     urduName: 'تھکا ہوا',
     subtitle: 'راحت، تسبیحِ فاطمہ اور آرام',
     bgImage: 'assets/images/bg_thaka.webp',
@@ -83,8 +95,8 @@ const List<MoodInfo> appMoods = [
 ];
 
 const List<Map<String, String>> extraAmbientSounds = [
-  {'title': 'سمندر کی شام (Ocean Dusk)', 'asset': 'assets/audio/ocean_dusk.mp3'},
-  {'title': 'گرج چمک (Thunder Clap)', 'asset': 'assets/audio/thunder_clap.mp3'},
+  {'title': 'Ocean Dusk', 'asset': 'assets/audio/ocean_dusk.mp3'},
+  {'title': 'Thunder Clap', 'asset': 'assets/audio/thunder_clap.mp3'},
 ];
 
 const List<HadeesWaqia> ahadeesWaqiyaat = [
