@@ -11,10 +11,27 @@ class AppTheme {
         surface: const Color(0xFF101520),
       ),
       scaffoldBackgroundColor: const Color(0xFF0B0F17),
-      textTheme: GoogleFonts.notoNaskhArabicTextTheme(base.textTheme).apply(
+      textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
         bodyColor: Colors.white,
         displayColor: Colors.white,
       ),
+    );
+  }
+
+  static TextStyle uiTitle(double size,
+      {Color color = Colors.white, FontWeight weight = FontWeight.w700}) {
+    return GoogleFonts.plusJakartaSans(
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+    );
+  }
+
+  static TextStyle uiBody(double size, {Color color = Colors.white70}) {
+    return GoogleFonts.plusJakartaSans(
+      fontSize: size,
+      color: color,
+      height: 1.4,
     );
   }
 
