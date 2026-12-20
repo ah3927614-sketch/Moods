@@ -7,7 +7,7 @@ import 'package:wallpaper_manager_plus/wallpaper_manager_plus.dart';
 class WallpaperService {
   static Future<bool> setMoodWallpaper(
     String assetPath, {
-    int location = WallpaperManagerPlus.HOME_SCREEN,
+    int location = 1,
   }) async {
     if (!Platform.isAndroid) return false;
     try {
