@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +7,7 @@ import 'models/mood_model.dart';
 import 'screens/home_screen.dart';
 import 'screens/logs_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
@@ -31,6 +33,9 @@ class _EhsaasAhadeesAppState extends State<EhsaasAhadeesApp> {
   static const _userEmailKey = 'profile_user_email';
 
   int _tabIndex = 0;
+  Timer? _splashTimer;
+  bool _showSplash = true;
+  bool _showWelcome = false;
   late Set<String> _favoriteIds;
   late double _fontSize;
   late bool _autoWallpaper;
@@ -51,6 +56,24 @@ class _EhsaasAhadeesAppState extends State<EhsaasAhadeesApp> {
     _logs = rawLogs
         .map((s) => MoodLogEntry.fromJson(jsonDecode(s) as Map<String, dynamic>))
         .toList();
+    _splashTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (!mounted) return;
+      setState(() {
+        _showSplash = false;
+        _showWelcome = !(widget.prefs.getBool('has_seen_welcome') ?? false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _splashTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _completeWelcome() async {
+    await widget.prefs.setBool('has_seen_welcome', true);
+    if (mounted) setState(() => _showWelcome = false);
   }
 
   void _toggleFavorite(String id) {
@@ -133,6 +156,7 @@ class _EhsaasAhadeesAppState extends State<EhsaasAhadeesApp> {
         onToggleAutoWallpaper: _toggleAutoWallpaper,
         onSignIn: _signIn,
         onSignOut: _signOut,
+        onShowWelcomeIntro: () => setState(() => _showWelcome = true),
       ),
     ];
 
@@ -140,38 +164,44 @@ class _EhsaasAhadeesAppState extends State<EhsaasAhadeesApp> {
       title: 'Moods & Ahadees',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme(appMoods.first.accentColor),
-      home: Scaffold(
-        body: IndexedStack(
-          index: _tabIndex,
-          children: pages,
-        ),
-        bottomNavigationBar: NavigationBar(
-          backgroundColor: const Color(0xFF0E131F),
-          indicatorColor: const Color(0xFFFFB74D).withOpacity(0.22),
-          selectedIndex: _tabIndex,
-          onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.auto_awesome_outlined),
-              selectedIcon:
-                  Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFB74D)),
-              label: 'Moods',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.edit_note_outlined),
-              selectedIcon:
-                  Icon(Icons.edit_note_rounded, color: Color(0xFFFFB74D)),
-              label: 'Logs',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon:
-                  Icon(Icons.person_rounded, color: Color(0xFFFFB74D)),
-              label: 'Profile',
-            ),
-          ],
-        ),
-      ),
+      home: _showSplash
+          ? const SplashScreen()
+          : _showWelcome
+              ? WelcomeScreen(onComplete: _completeWelcome)
+              : Scaffold(
+                  body: IndexedStack(
+                    index: _tabIndex,
+                    children: pages,
+                  ),
+                  bottomNavigationBar: NavigationBar(
+                    backgroundColor: const Color(0xFF0E131F),
+                    indicatorColor:
+                        const Color(0xFFFFB74D).withOpacity(0.22),
+                    selectedIndex: _tabIndex,
+                    onDestinationSelected: (idx) =>
+                        setState(() => _tabIndex = idx),
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.auto_awesome_outlined),
+                        selectedIcon: Icon(Icons.auto_awesome_rounded,
+                            color: Color(0xFFFFB74D)),
+                        label: 'Moods',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.edit_note_outlined),
+                        selectedIcon: Icon(Icons.edit_note_rounded,
+                            color: Color(0xFFFFB74D)),
+                        label: 'Logs',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.person_outline_rounded),
+                        selectedIcon: Icon(Icons.person_rounded,
+                            color: Color(0xFFFFB74D)),
+                        label: 'Profile',
+                      ),
+                    ],
+                  ),
+                ),
     );
   }
 }

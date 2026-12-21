@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/hadees_card.dart';
 import '../widgets/mood_orb.dart';
 import '../widgets/petal_overlay.dart';
+import '../widgets/weather_pill.dart';
 import 'favorites_screen.dart';
 import 'waqia_detail_screen.dart';
 
@@ -343,6 +344,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: const [WeatherPill()],
+                  ),
+                ),
+                const SizedBox(height: 6),
                 const SizedBox(height: 2),
                 MoodOrb(mood: _currentMood, size: 84),
                 const SizedBox(height: 6),

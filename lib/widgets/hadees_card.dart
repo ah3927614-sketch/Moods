@@ -66,9 +66,40 @@ class _HadeesCardState extends State<HadeesCard> {
 
     try {
       await _tts.stop();
-      await _tts.setLanguage('ur-PK');
+      await _tts.setVolume(1.0);
       await _tts.setSpeechRate(0.45);
       await _tts.setPitch(1.0);
+      await _tts.awaitSpeakCompletion(false);
+
+      final engine = await _tts.getDefaultEngine();
+      if (engine == null || engine.toString().trim().isEmpty) {
+        throw StateError('No text-to-speech engine is installed.');
+      }
+
+      List<String> availableLanguages;
+      try {
+        final languageResult = await _tts.getLanguages();
+        availableLanguages = languageResult is List
+            ? languageResult.map((language) => language.toString()).toList()
+            : <String>[];
+      } catch (_) {
+        availableLanguages = [];
+      }
+      for (final candidate in ['ur-PK', 'ur-IN', 'ur']) {
+        final language = availableLanguages.cast<String?>().firstWhere(
+              (available) =>
+                  available?.toLowerCase() == candidate.toLowerCase(),
+              orElse: () => null,
+            );
+        if (language != null) {
+          try {
+            await _tts.setLanguage(language);
+            break;
+          } catch (_) {
+            // Fall through to the next available Urdu language or device default.
+          }
+        }
+      }
 
       _tts.setCompletionHandler(() {
         if (mounted) setState(() => _isSpeaking = false);
@@ -78,9 +109,17 @@ class _HadeesCardState extends State<HadeesCard> {
         if (mounted) setState(() => _isSpeaking = false);
         if (_activeCard == this) _activeCard = null;
       });
-      _tts.setErrorHandler((_) {
+      _tts.setErrorHandler((error) {
         if (mounted) setState(() => _isSpeaking = false);
         if (_activeCard == this) _activeCard = null;
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Text-to-speech could not play: $error'),
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
       });
 
       final textToSpeak =
@@ -94,7 +133,9 @@ class _HadeesCardState extends State<HadeesCard> {
         setState(() => _isSpeaking = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Voice sunane mein masla aaya'),
+            content: Text(
+              'Could not start text-to-speech. Check that an Android TTS engine is installed and enabled.',
+            ),
             duration: Duration(seconds: 2),
           ),
         );
