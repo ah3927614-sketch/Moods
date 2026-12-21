@@ -10,6 +10,7 @@ class ProfileScreen extends StatelessWidget {
   final ValueChanged<bool> onToggleAutoWallpaper;
   final void Function(String name, String email) onSignIn;
   final VoidCallback onSignOut;
+  final VoidCallback onShowWelcomeIntro;
 
   const ProfileScreen({
     super.key,
@@ -21,6 +22,7 @@ class ProfileScreen extends StatelessWidget {
     required this.onToggleAutoWallpaper,
     required this.onSignIn,
     required this.onSignOut,
+    required this.onShowWelcomeIntro,
   });
 
   void _showGoogleSignInDialog(BuildContext context) {
@@ -285,6 +287,26 @@ class ProfileScreen extends StatelessWidget {
               ),
               secondary: const Icon(Icons.wallpaper_rounded,
                   color: Color(0xFFFFB74D)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: ListTile(
+              onTap: onShowWelcomeIntro,
+              leading: const Icon(Icons.auto_awesome_rounded,
+                  color: Color(0xFFFFB74D)),
+              title: Text('Show Welcome Intro', style: AppTheme.uiTitle(15)),
+              subtitle: Text(
+                'Replay the app introduction.',
+                style: AppTheme.uiBody(12.5, color: Colors.white60),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded,
+                  color: Colors.white54),
             ),
           ),
         ],

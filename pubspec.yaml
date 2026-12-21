@@ -19,6 +19,8 @@ dependencies:
   google_fonts: ^6.2.1
   wallpaper_manager_plus: ^1.0.3
   path_provider: ^2.1.4
+  http: ^1.2.2
+  geolocator: ^13.0.2
 
 dev_dependencies:
   flutter_test:
