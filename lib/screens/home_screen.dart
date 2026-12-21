@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../data/ahadees_data.dart';
@@ -67,6 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _selectMood(int index) async {
     if (index == _selectedMoodIndex) return;
+    await HadeesCard.stopActiveSpeech();
     setState(() {
       _selectedMoodIndex = index;
       _currentCardIndex = 0;
@@ -77,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _audio.loadAndPlay(_currentMood.audioAsset, autoPlay: true);
     }
     if (widget.autoWallpaper) {
-      final ok = await WallpaperService.setMoodWallpaper(_currentMood.heroImage);
+      final ok = await WallpaperService.setMoodWallpaper(_currentMood.bgImage);
       if (mounted && ok) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -266,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           widget.onToggleAutoWallpaper(next);
                           if (next) {
                             await WallpaperService.setMoodWallpaper(
-                                _currentMood.heroImage);
+                                _currentMood.bgImage);
                           }
                           if (mounted) {
                             ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -323,7 +325,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                           ],
                         ),
-                        onPressed: () {
+                        onPressed: () async {
+                          await HadeesCard.stopActiveSpeech();
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => FavoritesScreen(
@@ -413,8 +416,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: PageView.builder(
                     controller: _pageController,
                     itemCount: items.length,
-                    onPageChanged: (idx) =>
-                        setState(() => _currentCardIndex = idx),
+                    onPageChanged: (idx) {
+                      unawaited(HadeesCard.stopActiveSpeech());
+                      setState(() => _currentCardIndex = idx);
+                    },
                     itemBuilder: (context, index) {
                       final item = items[index];
                       return Padding(
@@ -427,7 +432,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: widget.fontSize,
                           onToggleFavorite: () =>
                               widget.onToggleFavorite(item.id),
-                          onOpenDetail: () {
+                          onOpenDetail: () async {
+                            await HadeesCard.stopActiveSpeech();
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => WaqiaDetailScreen(
