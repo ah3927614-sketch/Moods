@@ -71,14 +71,14 @@ class _HadeesCardState extends State<HadeesCard> {
       await _tts.setPitch(1.0);
       await _tts.awaitSpeakCompletion(false);
 
-      final engine = await _tts.getDefaultEngine();
+      final engine = await _tts.getDefaultEngine;
       if (engine == null || engine.toString().trim().isEmpty) {
         throw StateError('No text-to-speech engine is installed.');
       }
 
       List<String> availableLanguages;
       try {
-        final languageResult = await _tts.getLanguages();
+        final languageResult = await _tts.getLanguages;
         availableLanguages = languageResult is List
             ? languageResult.map((language) => language.toString()).toList()
             : <String>[];
